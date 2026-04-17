@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Broadsign Creator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>
+/* ── Design tokens ── */
+:root,[data-theme="light"]{
+  --color-bg:#f7f6f2;--color-surface:#f9f8f5;--color-surface-2:#fbfbf9;
+  --color-surface-offset:#f3f0ec;--color-divider:#dcd9d5;--color-border:#d4d1ca;
+  --color-text:#28251d;--color-text-muted:#7a7974;--color-text-faint:#bab9b4;
+  --color-primary:#01696f;--color-primary-hover:#0c4e54;--color-primary-active:#0f3638;
+  --color-primary-highlight:#cedcd8;
+  --color-success:#437a22;--color-success-highlight:#d4dfcc;
+  --color-error:#a12c7b;--color-error-highlight:#e0ced7;
+  --color-warning:#964219;--color-warning-highlight:#ddcfc6;
+  --color-orange:#da7101;
+  --shadow-sm:0 1px 2px oklch(0.2 0.01 80/0.06);
+  --shadow-md:0 4px 12px oklch(0.2 0.01 80/0.08);
+  --shadow-lg:0 12px 32px oklch(0.2 0.01 80/0.12);
+  --radius-sm:0.375rem;--radius-md:0.5rem;--radius-lg:0.75rem;--radius-xl:1rem;--radius-full:9999px;
+  --font-body:"Inter","Helvetica Neue",sans-serif;
+  --font-display:"Instrument Serif",Georgia,serif;
+  --text-xs:clamp(0.75rem,0.7rem + 0.25vw,0.875rem);
+  --text-sm:clamp(0.875rem,0.8rem + 0.35vw,1rem);
+  --text-base:clamp(1rem,0.95rem + 0.25vw,1.125rem);
+  --text-lg:clamp(1.125rem,1rem + 0.75vw,1.5rem);
+  --text-xl:clamp(1.5rem,1.2rem + 1.25vw,2.25rem);
+  --space-1:.25rem;--space-2:.5rem;--space-3:.75rem;--space-4:1rem;
+  --space-5:1.25rem;--space-6:1.5rem;--space-8:2rem;--space-10:2.5rem;
+  --space-12:3rem;--space-16:4rem;
+  --transition-interactive:180ms cubic-bezier(0.16,1,0.3,1);
+}
+[data-theme="dark"]{
+  --color-bg:#171614;--color-surface:#1c1b19;--color-surface-2:#201f1d;
+  --color-surface-offset:#1d1c1a;--color-divider:#262523;--color-border:#393836;
+  --color-text:#cdccca;--color-text-muted:#797876;--color-text-faint:#5a5957;
+  --color-primary:#4f98a3;--color-primary-hover:#227f8b;--color-primary-active:#1a626b;
+  --color-primary-highlight:#313b3b;
+  --color-success:#6daa45;--color-success-highlight:#3a4435;
+  --color-error:#d163a7;--color-error-highlight:#4c3d46;
+  --color-warning:#bb653b;--color-warning-highlight:#564942;
+  --color-orange:#fdab43;
+  --shadow-sm:0 1px 2px oklch(0 0 0/0.2);
+  --shadow-md:0 4px 12px oklch(0 0 0/0.3);
+  --shadow-lg:0 12px 32px oklch(0 0 0/0.4);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{min-height:100dvh;font-family:var(--font-body);font-size:var(--text-base);color:var(--color-text);background:var(--color-bg);transition:background var(--transition-interactive),color var(--transition-interactive)}
+img,svg{display:block;max-width:100%}
+input,button,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+
+/* ── Layout ── */
+.app-header{background:var(--color-surface);border-bottom:1px solid var(--color-border);padding:var(--space-4) var(--space-8);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm)}
+.logo{display:flex;align-items:center;gap:var(--space-3);text-decoration:none;color:var(--color-text)}
+.logo svg{color:var(--color-primary)}
+.logo-text{font-family:var(--font-display);font-size:var(--text-lg);color:var(--color-text)}
+.logo-badge{font-size:var(--text-xs);background:var(--color-primary-highlight);color:var(--color-primary);padding:2px 8px;border-radius:var(--radius-full);font-weight:600;letter-spacing:.04em}
+.theme-btn{padding:var(--space-2);border-radius:var(--radius-md);color:var(--color-text-muted);transition:color var(--transition-interactive),background var(--transition-interactive)}
+.theme-btn:hover{background:var(--color-surface-offset);color:var(--color-text)}
+
+.main{max-width:960px;margin:0 auto;padding:var(--space-10) var(--space-6)}
+
+/* ── Card ── */
+.card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:var(--space-8);box-shadow:var(--shadow-sm);margin-bottom:var(--space-6)}
+.card-title{font-family:var(--font-display);font-size:var(--text-xl);margin-bottom:var(--space-2)}
+.card-desc{color:var(--color-text-muted);font-size:var(--text-sm);margin-bottom:var(--space-6)}
+
+/* ── Form ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-5)}
+@media(max-width:640px){.form-grid{grid-template-columns:1fr}}
+.form-group{display:flex;flex-direction:column;gap:var(--space-2)}
+.form-group.full{grid-column:1/-1}
+label{font-size:var(--text-sm);font-weight:600;color:var(--color-text)}
+.hint{font-size:var(--text-xs);color:var(--color-text-muted);margin-top:2px}
+.input{padding:var(--space-3) var(--space-4);border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface-2);color:var(--color-text);font-size:var(--text-sm);transition:border-color var(--transition-interactive),box-shadow var(--transition-interactive);width:100%}
+.input:focus{outline:none;border-color:var(--color-primary);box-shadow:0 0 0 3px color-mix(in oklab,var(--color-primary) 15%,transparent)}
+.input-wrap{position:relative}
+.input-wrap .input{padding-right:2.8rem}
+.eye-btn{position:absolute;right:var(--space-3);top:50%;transform:translateY(-50%);color:var(--color-text-muted);padding:var(--space-1);border-radius:var(--radius-sm)}
+.eye-btn:hover{color:var(--color-text)}
+.file-drop{border:2px dashed var(--color-border);border-radius:var(--radius-lg);padding:var(--space-10) var(--space-6);text-align:center;cursor:pointer;transition:border-color var(--transition-interactive),background var(--transition-interactive);position:relative}
+.file-drop:hover,.file-drop.drag-over{border-color:var(--color-primary);background:var(--color-primary-highlight)}
+.file-drop input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.file-drop-icon{color:var(--color-text-faint);margin:0 auto var(--space-3)}
+.file-drop-label{font-size:var(--text-sm);color:var(--color-text-muted)}
+.file-drop-label strong{color:var(--color-primary)}
+.file-chosen{margin-top:var(--space-3);font-size:var(--text-xs);color:var(--color-primary);font-weight:600;display:flex;align-items:center;justify-content:center;gap:var(--space-2)}
+
+/* ── Button ── */
+.btn{display:inline-flex;align-items:center;gap:var(--space-2);padding:var(--space-3) var(--space-6);border-radius:var(--radius-md);font-size:var(--text-sm);font-weight:600;transition:background var(--transition-interactive),color var(--transition-interactive),box-shadow var(--transition-interactive);white-space:nowrap}
+.btn-primary{background:var(--color-primary);color:#fff}
+.btn-primary:hover{background:var(--color-primary-hover)}
+.btn-primary:active{background:var(--color-primary-active)}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-full{width:100%;justify-content:center;padding:var(--space-4)}
+.spinner{display:none;width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Progress / Log ── */
+.progress-bar-wrap{height:8px;background:var(--color-surface-offset);border-radius:var(--radius-full);overflow:hidden;margin-bottom:var(--space-4)}
+.progress-bar{height:100%;background:var(--color-primary);border-radius:var(--radius-full);width:0%;transition:width .4s ease}
+.log{background:var(--color-surface-offset);border-radius:var(--radius-md);padding:var(--space-4);max-height:220px;overflow-y:auto;font-size:var(--text-xs);font-family:"Courier New",monospace;color:var(--color-text-muted)}
+.log-entry{padding:2px 0;border-bottom:1px solid var(--color-divider)}
+.log-entry:last-child{border-bottom:none}
+.log-ok{color:var(--color-success)}
+.log-err{color:var(--color-error)}
+
+/* ── Results ── */
+.summary-chips{display:flex;gap:var(--space-3);flex-wrap:wrap;margin-bottom:var(--space-6)}
+.chip{display:inline-flex;align-items:center;gap:var(--space-2);padding:var(--space-2) var(--space-4);border-radius:var(--radius-full);font-size:var(--text-sm);font-weight:600}
+.chip-ok{background:var(--color-success-highlight);color:var(--color-success)}
+.chip-err{background:var(--color-error-highlight);color:var(--color-error)}
+.chip-total{background:var(--color-primary-highlight);color:var(--color-primary)}
+.results-table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:var(--text-sm)}
+thead th{background:var(--color-primary);color:#fff;padding:var(--space-3) var(--space-4);text-align:left;font-weight:600}
+tbody tr:nth-child(even){background:var(--color-surface-offset)}
+tbody td{padding:var(--space-3) var(--space-4);border-bottom:1px solid var(--color-divider);word-break:break-all}
+.badge-ok{background:var(--color-success-highlight);color:var(--color-success);padding:2px 8px;border-radius:var(--radius-full);font-size:var(--text-xs);font-weight:600}
+.badge-err{background:var(--color-error-highlight);color:var(--color-error);padding:2px 8px;border-radius:var(--radius-full);font-size:var(--text-xs);font-weight:600}
+.download-row{margin-top:var(--space-6);display:flex;justify-content:flex-end}
+
+/* ── Steps indicator ── */
+.steps{display:flex;align-items:center;gap:0;margin-bottom:var(--space-8)}
+.step{display:flex;align-items:center;gap:var(--space-2);font-size:var(--text-xs);color:var(--color-text-faint);font-weight:600}
+.step.active{color:var(--color-primary)}
+.step-num{width:24px;height:24px;border-radius:var(--radius-full);border:2px solid currentColor;display:grid;place-items:center;font-size:11px;flex-shrink:0}
+.step-divider{flex:1;height:1px;background:var(--color-divider);min-width:var(--space-6)}
+
+/* ── Alert ── */
+.alert{padding:var(--space-4);border-radius:var(--radius-md);font-size:var(--text-sm);margin-bottom:var(--space-4);display:none}
+.alert-error{background:var(--color-error-highlight);color:var(--color-error);border:1px solid color-mix(in oklab,var(--color-error) 20%,transparent)}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <a class="logo" href="/">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-label="Broadsign Creator">
+      <rect width="28" height="28" rx="7" fill="var(--color-primary)"/>
+      <rect x="6" y="9" width="7" height="10" rx="2" fill="white"/>
+      <rect x="15" y="6" width="7" height="7" rx="2" fill="white" opacity=".7"/>
+      <rect x="15" y="15" width="7" height="7" rx="2" fill="white" opacity=".5"/>
+    </svg>
+    <span class="logo-text">Broadsign Creator</span>
+    <span class="logo-badge">v1.0</span>
+  </a>
+  <button class="theme-btn" data-theme-toggle aria-label="Toggle dark mode">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+</header>
+
+<main class="main">
+
+  <!-- Steps -->
+  <div class="steps">
+    <div class="step active" id="step1"><span class="step-num">1</span>Configure</div>
+    <div class="step-divider"></div>
+    <div class="step" id="step2"><span class="step-num">2</span>Processing</div>
+    <div class="step-divider"></div>
+    <div class="step" id="step3"><span class="step-num">3</span>Results</div>
+  </div>
+
+  <!-- Config card -->
+  <div class="card" id="config-card">
+    <h1 class="card-title">Create Display Units, Day Parts &amp; Frames</h1>
+    <p class="card-desc">Upload your CSV, provide your API credentials, and this tool will provision all Broadsign objects in the correct order and export an Excel report.</p>
+
+    <div class="alert alert-error" id="top-error"></div>
+
+    <form id="main-form" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-grid">
+
+        <!-- Token -->
+        <div class="form-group full">
+          <label for="token">API Bearer Token</label>
+          <div class="input-wrap">
+            <input class="input" type="password" id="token" name="token"
+                   placeholder="Enter your Broadsign bearer token" autocomplete="off" required>
+            <button type="button" class="eye-btn" id="eye-btn" aria-label="Show/hide token">
+              <i data-lucide="eye" width="16" height="16"></i>
+            </button>
+          </div>
+          <span class="hint">Stored in memory only — never logged or persisted.</span>
+        </div>
+
+        <!-- Domain ID -->
+        <div class="form-group">
+          <label for="domain_id">Domain ID</label>
+          <input class="input" type="number" id="domain_id" name="domain_id"
+                 placeholder="e.g. 123456789" required>
+          <span class="hint">Broadsign domain all items will belong to.</span>
+        </div>
+
+        <!-- Base URL info -->
+        <div class="form-group">
+          <label>API Base URL</label>
+          <input class="input" type="text" value="https://api.broadsign.com:10889/rest" disabled style="opacity:.6">
+          <span class="hint">Standard Broadsign REST endpoint.</span>
+        </div>
+
+        <!-- CSV Upload -->
+        <div class="form-group full">
+          <label>CSV File</label>
+          <div class="file-drop" id="file-drop">
+            <input type="file" id="csv_file" name="csv_file" accept=".csv" required>
+            <svg class="file-drop-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div class="file-drop-label">
+              <strong>Click to browse</strong> or drag &amp; drop your CSV<br>
+              <span style="font-size:var(--text-xs)">Columns: display_unit_name, address, opening_hour, display_type_id, loop_policy_id, no_of_frames, frame_names</span>
+            </div>
+            <div class="file-chosen" id="file-chosen" style="display:none">
+              <i data-lucide="file-check-2" width="14" height="14"></i>
+              <span id="file-chosen-name"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Verbose Logging Toggle -->
+        <div class="form-group full" style="flex-direction: row; align-items: center; gap: var(--space-2); margin-top: var(--space-2);">
+          <input type="checkbox" id="verbose" name="verbose" style="width: 16px; height: 16px; accent-color: var(--color-primary); cursor: pointer;">
+          <label for="verbose" style="margin: 0; cursor: pointer;">Enable Verbose Logging</label>
+          <span class="hint" style="margin: 0 0 0 var(--space-2);">Outputs detailed process logs if supported by the server.</span>
+        </div>
+
+      </div>
+
+      <div style="margin-top:var(--space-6)">
+        <button type="submit" class="btn btn-primary btn-full" id="submit-btn">
+          <div class="spinner" id="spinner"></div>
+          <i data-lucide="zap" width="16" height="16" id="btn-icon"></i>
+          <span id="btn-label">Run Creator</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Progress card -->
+  <div class="card" id="progress-card" style="display: none;">
+    <h2 class="card-title">Processing…</h2>
+    <p class="card-desc" id="progress-desc">Sending requests to Broadsign API</p>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="log" id="log"></div>
+  </div>
+
+  <!-- Results card -->
+  <div class="card" id="results-card" style="display: none;">
+    <h2 class="card-title">Done!</h2>
+    <div class="summary-chips" id="summary-chips"></div>
+    <div class="results-table-wrap">
+      <table id="results-table">
+        <thead><tr>
+          <th>#</th><th>Name</th><th>Display Unit ID</th>
+          <th>Day Part ID</th><th>Frame ID(s)</th><th>Status</th>
+        </tr></thead>
+        <tbody id="results-tbody"></tbody>
+      </table>
+    </div>
+    <div class="download-row">
+      <a id="dl-link" href="#" class="btn btn-primary" download>
+        <i data-lucide="download" width="16" height="16"></i>
+        Download Excel Report
+      </a>
+    </div>
+    <div style="margin-top:var(--space-4)">
+      <button class="btn" onclick="resetForm()" style="color:var(--color-text-muted);border:1px solid var(--color-border);padding:var(--space-2) var(--space-5);border-radius:var(--radius-md)">
+        <i data-lucide="rotate-ccw" width="14" height="14"></i> Run again
+      </button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+lucide.createIcons();
+
+// ── dark-mode toggle ──────────────────────────────────────────────────────
+(function(){
+  const btn = document.querySelector("[data-theme-toggle]");
+  const html = document.documentElement;
+  let dark = matchMedia("(prefers-color-scheme:dark)").matches;
+  html.setAttribute("data-theme", dark ? "dark" : "light");
+  function updateIcon(){
+    btn.innerHTML = dark
+      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+      : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  }
+  btn.addEventListener("click", () => {
+    dark = !dark;
+    html.setAttribute("data-theme", dark ? "dark" : "light");
+    updateIcon();
+  });
+  updateIcon();
+})();
+
+// ── eye toggle ────────────────────────────────────────────────────────────
+const tokenInput = document.getElementById("token");
+const eyeBtn     = document.getElementById("eye-btn");
+let showToken = false;
+eyeBtn.addEventListener("click", () => {
+  showToken = !showToken;
+  tokenInput.type = showToken ? "text" : "password";
+  eyeBtn.innerHTML = showToken
+    ? '<i data-lucide="eye-off" width="16" height="16"></i>'
+    : '<i data-lucide="eye" width="16" height="16"></i>';
+  lucide.createIcons();
+});
+
+// ── file drop ─────────────────────────────────────────────────────────────
+const fileInput  = document.getElementById("csv_file");
+const fileDrop   = document.getElementById("file-drop");
+const fileChosen = document.getElementById("file-chosen");
+const fileChosenName = document.getElementById("file-chosen-name");
+
+fileInput.addEventListener("change", () => {
+  if (fileInput.files[0]) {
+    fileChosenName.textContent = fileInput.files[0].name;
+    fileChosen.style.display = "flex";
+  }
+});
+fileDrop.addEventListener("dragover", e => { e.preventDefault(); fileDrop.classList.add("drag-over"); });
+fileDrop.addEventListener("dragleave", () => fileDrop.classList.remove("drag-over"));
+fileDrop.addEventListener("drop", e => {
+  e.preventDefault(); fileDrop.classList.remove("drag-over");
+  if (e.dataTransfer.files[0]) {
+    const dt = new DataTransfer(); dt.items.add(e.dataTransfer.files[0]);
+    fileInput.files = dt.files;
+    fileChosenName.textContent = e.dataTransfer.files[0].name;
+    fileChosen.style.display = "flex";
+    lucide.createIcons();
+  }
+});
+
+// ── step helpers ──────────────────────────────────────────────────────────
+function setStep(n) {
+  [1,2,3].forEach(i => document.getElementById("step"+i).classList.toggle("active", i===n));
+}
+function addLog(msg, type="") {
+  const log = document.getElementById("log");
+  const div = document.createElement("div");
+  div.className = "log-entry" + (type ? " log-"+type : "");
+  div.textContent = new Date().toLocaleTimeString() + "  " + msg;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+function resetForm() {
+  document.getElementById("config-card").style.display = "block";
+  document.getElementById("progress-card").style.display = "none";
+  document.getElementById("results-card").style.display = "none";
+  setStep(1);
+}
+
+// ── form submit ───────────────────────────────────────────────────────────
+document.getElementById("main-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const errorBox  = document.getElementById("top-error");
+  errorBox.style.display = "none";
+
+  const submitBtn = document.getElementById("submit-btn");
+  const spinner   = document.getElementById("spinner");
+  const btnLabel  = document.getElementById("btn-label");
+  const btnIcon   = document.getElementById("btn-icon");
+
+  submitBtn.disabled = true;
+  spinner.style.display = "block";
+  btnIcon.style.display = "none";
+  btnLabel.textContent = "Running…";
+
+  // show progress
+  setStep(2);
+  const configCard   = document.getElementById("config-card");
+  const progressCard = document.getElementById("progress-card");
+  const resultsCard  = document.getElementById("results-card");
+  configCard.style.display  = "none";
+  progressCard.style.display = "block";
+  document.getElementById("log").innerHTML = "";
+  document.getElementById("progress-bar").style.width = "0%";
+
+  addLog("Uploading CSV and sending requests…");
+
+  // animate progress bar while waiting
+  let pct = 5;
+  const pInterval = setInterval(() => {
+    pct = Math.min(pct + 2, 90);
+    document.getElementById("progress-bar").style.width = pct + "%";
+  }, 400);
+
+  const fd = new FormData(e.target);
+
+  try {
+    const resp = await fetch("/run/", { method:"POST", body: fd });
+    const data = await resp.json();
+    clearInterval(pInterval);
+    document.getElementById("progress-bar").style.width = "100%";
+
+    if (!resp.ok || data.error) {
+      addLog("Error: " + (data.error || "Unknown error"), "err");
+      configCard.style.display = "";
+      progressCard.style.display = "none";
+      errorBox.textContent = data.error || "An error occurred.";
+      errorBox.style.display = "block";
+      setStep(1);
+      return;
+    }
+
+    // ── log entries ──
+    if (data.logs) {
+      data.logs.forEach(msg => addLog(`ℹ️ ${msg}`));
+    }
+    if (data.verbose_logs && document.getElementById("verbose").checked) {
+      data.verbose_logs.forEach(msg => addLog(`🔍 ${msg}`));
+    }
+
+    (data.results || []).forEach(r => {
+      addLog(`✅ ${r.name} → DU:${r.display_unit_id} DP:${r.day_part_id} Frames:[${r.frame_ids.join(",")}]`, "ok");
+    });
+    (data.error_list || []).forEach(err => {
+      addLog(`❌ Row ${err.row} ${err.name}: ${err.error}`, "err");
+    });
+
+    // ── results table ──
+    setStep(3);
+    progressCard.style.display = "none";
+    resultsCard.style.display = "block";
+
+    const chips = document.getElementById("summary-chips");
+    chips.innerHTML =
+      `<span class="chip chip-total"><i data-lucide="layers" width="14" height="14"></i> ${data.created + data.errors} total rows</span>` +
+      `<span class="chip chip-ok"><i data-lucide="check-circle" width="14" height="14"></i> ${data.created} created</span>` +
+      (data.errors > 0 ? `<span class="chip chip-err"><i data-lucide="alert-circle" width="14" height="14"></i> ${data.errors} errors</span>` : "");
+
+    const tbody = document.getElementById("results-tbody");
+    tbody.innerHTML = "";
+    let idx = 1;
+    (data.results || []).forEach(r => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${idx++}</td><td>${esc(r.name)}</td><td>${r.display_unit_id}</td>`
+        + `<td>${r.day_part_id}</td><td>${r.frame_ids.join(", ")}</td>`
+        + `<td><span class="badge-ok">✅ Success</span></td>`;
+      tbody.appendChild(tr);
+    });
+    (data.error_list || []).forEach(err => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${idx++}</td><td>${esc(err.name||"")}</td><td>—</td><td>—</td><td>—</td>`
+        + `<td><span class="badge-err">❌ ${esc(err.error)}</span></td>`;
+      tbody.appendChild(tr);
+    });
+
+    // download link
+    document.getElementById("dl-link").href = "/download/" + data.filename;
+    lucide.createIcons();
+
+  } catch(err) {
+    clearInterval(pInterval);
+    addLog("Network error: " + err.message, "err");
+    configCard.style.display = "";
+    progressCard.style.display = "none";
+    errorBox.textContent = "Network error: " + err.message;
+    errorBox.style.display = "block";
+    setStep(1);
+  } finally {
+    submitBtn.disabled = false;
+    spinner.style.display = "none";
+    btnIcon.style.display = "";
+    btnLabel.textContent = "Run Creator";
+  }
+});
+
+function esc(s){ const d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+</script>
+</body>
+</html>
