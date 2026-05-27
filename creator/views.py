@@ -65,20 +65,19 @@ def run(request):
         try:
             display_type_id = int(row["display_type_id"])
             loop_policy_id  = int(row["loop_policy_id"])
-            no_of_frames    = int(row["no_of_frames"])
+            # no_of_frames    = int(row["no_of_frames"])
         except ValueError as e:
             errors.append({"row": i, "name": name, "error": str(e)})
             continue
-
-        frame_name_list = [f.strip() for f in frame_names_s.split("|") if f.strip()]
-        # pad / trim to no_of_frames
-        while len(frame_name_list) < no_of_frames:
-            frame_name_list.append(f"Frame_{len(frame_name_list)+1}")
-        frame_name_list = frame_name_list[:no_of_frames]
+        frame_name_list = [f.strip() for f in frame_names_s.split(",") if f.strip()]
+        # # pad / trim to no_of_frames
+        # while len(frame_name_list) < no_of_frames:
+        #     frame_name_list.append(f"Frame_{len(frame_name_list)+1}")
+        # frame_name_list = frame_name_list[:no_of_frames]
 
         # 1. Create Display Unit
         try:
-            du = create_display_unit(token, name, address, 
+            du = create_display_unit(token, name, address,
                                      display_type_id, domain_id)
             du_id = du.get("id")
         except requests.HTTPError as e:
@@ -93,7 +92,7 @@ def run(request):
             dp_name = f"{name}_daypart"
             dp = create_day_part(token, dp_name, domain_id, du_id, opening)
             dp_id = dp.get("id")
-            
+
             # Update Day Part with minute mask
             update_day_part(token, dp_id, dp_name, domain_id, opening)
         except requests.HTTPError as e:
@@ -105,10 +104,13 @@ def run(request):
 
         # 3. Create Frame(s) / Skin(s)
         frame_ids = []
+
         for fname in frame_name_list:
             try:
                 sk = create_frame(token, fname, domain_id, dp_id, loop_policy_id)
+                print(sk) #DEBUG
                 frame_ids.append(sk.get("id"))
+                print(frame_ids) #DEBUG
             except requests.HTTPError as e:
                 errors.append({"row": i, "name": name,
                                "error": f"Frame '{fname}': {e} – {e.response.text[:200]}"})
@@ -190,5 +192,5 @@ def download_file(request, filename):
         raise Http404("File not found")
     response = FileResponse(open(path, "rb"),
                             content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-    response["Content-Disposition"] = f'attachment; filename="{filename}"' 
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
     return response
